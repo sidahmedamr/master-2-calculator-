@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة معدل السداسي الأول - ماستر قانون إداري</title>
+    
+    <!-- خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- مكتبة الاحتفال canvas-confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* ==========================================
+           متغيرات الألوان (Light & Dark Mode)
+           ========================================== */
+        :root {
+            --primary-color: #1e3a8a;
+            --primary-light: #2563eb;
+            --primary-soft: rgba(30, 58, 138, 0.08);
+            --success-color: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.12);
+            --danger-color: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --warning-color: #f59e0b;
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(30, 58, 138, 0.08), 0 4px 6px -4px rgba(30, 58, 138, 0.05);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.dark-mode {
+            --primary-color: #3b82f6;
+            --primary-light: #60a5fa;
+            --primary-soft: rgba(59, 130, 246, 0.15);
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #0f172a;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 10px 20px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ==========================================
+           إعدادات عامة
+           ========================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        /* ==========================================
+           الأزرار الثابتة (العودة + الوضع الليلي)
+           ========================================== */
+        .fixed-btn {
+            position: fixed;
+            top: 1rem;
+            z-index: 1000;
+            height: 46px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .fixed-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .theme-toggle {
+            left: 1.2rem;
+            width: 46px;
+            border-radius: 50%;
+            font-size: 1.25rem;
+        }
+
+        .back-home-btn {
+            right: 1.2rem;
+            padding: 0 1.1rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            gap: 0.5rem;
+        }
+
+        /* ==========================================
+           رأس الصفحة (Header)
+           ========================================== */
+        .page-header {
+            max-width: 1200px;
+            width: 100%;
+            margin: 4.5rem auto 1.5rem;
+            padding: 0 1.2rem;
+            text-align: center;
+        }
+
+        .visitor-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .visitor-badge i {
+            color: var(--primary-color);
+        }
+
+        .visitor-count {
+            color: var(--primary-color);
+            font-weight: 800;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--primary-color);
+            line-height: 1.4;
+            margin-bottom: 0.4rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* ==========================================
+           شبكة المواد (Subjects Grid)
+           ========================================== */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto 2.5rem;
+            padding: 0 1.2rem;
+            flex: 1;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.4rem;
+            margin-bottom: 2.2rem;
+        }
+
+        /* بطاقة المادة */
+        .subject-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.4rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(37, 99, 235, 0.4);
+        }
+
+        /* إبراز البطاقة الناقصة عند التنبيه */
+        .subject-card.error-highlight {
+            border-color: var(--danger-color) !important;
+            box-shadow: 0 0 0 4px var(--danger-bg) !important;
+            animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        .card-header {
+            margin-bottom: 1.2rem;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 0.9rem;
+        }
+
+        .subject-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .subject-name i {
+            color: var(--primary-color);
+            font-size: 1.05rem;
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+        }
+
+        .badge-coef {
+            background: var(--primary-soft);
+            color: var(--primary-color);
+        }
+
+        .badge-type {
+            background: var(--bg-main);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* حقول الإدخال والأزرار (+ / -) */
+        .inputs-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .input-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stepper-control {
+            display: flex;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .stepper-control:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        .step-btn {
+            width: 46px;
+            height: 44px;
+            border: none;
+            background: rgba(30, 58, 138, 0.06);
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        body.dark-mode .step-btn {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .step-btn:hover {
+            background: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .step-btn:active {
+            transform: scale(0.92);
+        }
+
+        .grade-input {
+            flex: 1;
+            width: 100%;
+            height: 44px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            outline: none;
+            -moz-appearance: textfield;
+        }
+
+        .grade-input::-webkit-outer-spin-button,
+        .grade-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* شريط معدل المادة أسفل البطاقة */
+        .card-footer {
+            background: var(--bg-main);
+            padding: 0.65rem 1rem;
+            border-radius: var(--radius-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .subject-avg-value {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        /* ==========================================
+           أزرار التحكم (حساب المعدل + إعادة تعيين)
+           ========================================== */
+        .actions-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            padding: 1rem 2.2rem;
+            border-radius: var(--radius-md);
+            font-size: 1.15rem;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 220px;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 10px 20px -5px rgba(30, 58, 138, 0.45);
+            flex: 2;
+            max-width: 400px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 24px -5px rgba(30, 58, 138, 0.6);
+            filter: brightness(1.07);
+        }
+
+        .btn-reset {
+            background: var(--bg-card);
+            color: var(--danger-color);
+            border: 2px solid var(--danger-color);
+            flex: 1;
+            max-width: 220px;
+        }
+
+        .btn-reset:hover {
+            background: var(--danger-color);
+            color: #ffffff;
+            transform: translateY(-3px);
+        }
+
+        /* رسالة التنبيه عند وجود خانة فارغة */
+        .alert-toast {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            background: var(--danger-bg);
+            color: var(--danger-color);
+            border: 1.5px solid var(--danger-color);
+            padding: 0.9rem 1.4rem;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            margin: 0 auto 1.5rem;
+            max-width: 600px;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ==========================================
+           بطاقة النتيجة النهائية
+           ========================================== */
+        .result-section {
+            display: none;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 2.2rem 1.8rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-section.pass {
+            border-color: var(--success-color);
+            background: linear-gradient(to bottom, var(--bg-card), var(--success-bg));
+        }
+
+        .result-section.fail {
+            border-color: var(--danger-color);
+            background: linear-gradient(to bottom, var(--bg-card), var(--danger-bg));
+        }
+
+        .result-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.6rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+
+        .result-section.pass .result-status-badge {
+            background: var(--success-color);
+            color: #ffffff;
+        }
+
+        .result-section.fail .result-status-badge {
+            background: var(--danger-color);
+            color: #ffffff;
+        }
+
+        .final-gpa-number {
+            font-size: 3.4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin: 0.4rem 0 1.4rem;
+        }
+
+        .result-section.pass .final-gpa-number {
+            color: var(--success-color);
+        }
+
+        .result-section.fail .final-gpa-number {
+            color: var(--danger-color);
+        }
+
+        .result-details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.4rem;
+        }
+
+        .detail-box {
+            background: var(--bg-card);
+            padding: 0.9rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .detail-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        /* ==========================================
+           الفوتر (التواصل وحقوق النشر)
+           ========================================== */
+        .footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 2rem 1.5rem 1.5rem;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .contact-section {
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .contact-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .social-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .social-item.facebook:hover {
+            background: #1877f2;
+            color: #fff;
+            border-color: #1877f2;
+            transform: translateY(-3px);
+        }
+
+        .social-item.instagram:hover {
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-3px);
+        }
+
+        .social-item.email:hover {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.2rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .copyright p:first-child {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================
+           التجاوب مع الشاشات (Mobile & Tablet)
+           ========================================== */
+        @media (max-width: 768px) {
+            .subjects-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .fixed-btn {
+                top: 0.75rem;
+                height: 40px;
+            }
+            .theme-toggle {
+                left: 0.85rem;
+                width: 40px;
+                font-size: 1.1rem;
+            }
+            .back-home-btn {
+                right: 0.85rem;
+                padding: 0 0.85rem;
+                font-size: 0.85rem;
+            }
+            .page-header {
+                margin-top: 4rem;
+            }
+            .page-title {
+                font-size: 1.35rem;
+            }
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+            .actions-wrapper {
+                flex-direction: column;
+            }
+            .action-btn {
+                width: 100%;
+                max-width: none;
+            }
+            .result-details-grid {
+                grid-template-columns: 1fr;
+            }
+            .final-gpa-number {
+                font-size: 2.7rem;
+            }
+            .social-links {
+                flex-direction: column;
+            }
+            .social-item {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر العودة للصفحة الرئيسية الثابت -->
+    <a href="index.html" class="fixed-btn back-home-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>الرئيسية</span>
+    </a>
+
+    <!-- زر تبديل الوضع الليلي الثابت -->
+    <button class="fixed-btn theme-toggle" id="themeToggle" aria-label="تبديل الوضع الليلي">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+    </button>
+
+    <!-- ترويسة الصفحة -->
+    <header class="page-header">
+        <div class="visitor-badge">
+            <i class="fa-solid fa-users"></i>
+            <span>عدد الزوار:</span>
+            <span class="visitor-count" id="visitorCount">0</span>
+        </div>
+        <h1 class="page-title">حاسبة معدل السداسي الأول - السنة الثانية ماستر قانون إداري</h1>
+        <p class="page-subtitle">أدخل نقاط المقاييس بدقة (بين 0 و 20) لحساب معدلك الفصلي</p>
+    </header>
+
+    <!-- حاوية الحاسبة -->
+    <main class="container">
+        <!-- شبكة المقاييس (تُولّد ديناميكياً عبر الجافاسكريبت) -->
+        <div class="subjects-grid" id="subjectsGrid"></div>
+
+        <!-- تنبيه في حال وجود خانة فارغة -->
+        <div class="alert-toast" id="alertToast">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="alertMessage">يرجى ملء جميع الخانات قبل حساب المعدل!</span>
+        </div>
+
+        <!-- أزرار الحساب وإعادة التعيين -->
+        <div class="actions-wrapper">
+            <button type="button" class="action-btn btn-calculate" id="calcBtn">
+                <i class="fa-solid fa-calculator"></i>
+                <span>حساب المعدل</span>
+            </button>
+            <button type="button" class="action-btn btn-reset" id="resetBtn">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>إعادة تعيين</span>
+            </button>
+        </div>
+
+        <!-- قسم النتيجة النهائية -->
+        <section class="result-section" id="resultSection">
+            <div class="result-status-badge" id="statusBadge">
+                <i class="fa-solid fa-circle-check" id="statusIcon"></i>
+                <span id="statusText">ناجح</span>
+            </div>
+            <p style="font-weight: 700; color: var(--text-secondary);">المعدل الفصلي للسداسي الأول</p>
+            <div class="final-gpa-number" id="finalGpa">0.00</div>
+
+            <div class="result-details-grid">
+                <div class="detail-box">
+                    <div class="detail-label">إجمالي النقاط (الموزونة)</div>
+                    <div class="detail-val" id="totalWeightedPoints">0.00</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">إجمالي المعاملات</div>
+                    <div class="detail-val" id="totalCoefficients">15</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">الحالة النهائية</div>
+                    <div class="detail-val" id="finalStateLabel">-</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- الفوتر (قسم التواصل وحقوق النشر) -->
+    <footer class="footer">
+        <div class="contact-section">
+            <p class="contact-title">للتواصل والاستفسار:</p>
+            <div class="social-links">
+                <a href="https://www.facebook.com/20031219k" target="_blank" rel="noopener noreferrer" class="social-item facebook">
+                    <i class="fa-brands fa-facebook"></i>
+                    <span>فيسبوك</span>
+                </a>
+                <a href="https://www.instagram.com/amraoui_sidahmed/" target="_blank" rel="noopener noreferrer" class="social-item instagram">
+                    <i class="fa-brands fa-instagram"></i>
+                    <span>إنستغرام</span>
+                </a>
+                <a href="mailto:s-amraoui@univ-dbkm.dz" class="social-item email">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span dir="ltr">s-amraoui@univ-dbkm.dz</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="copyright">
+            <p>© 2023 حاسبة المعدل - جامعة الجيلالي بونعامة. جميع الحقوق محفوظة.</p>
+            <p>تم التطوير لخدمة طلبة كلية الحقوق والعلوم السياسية</p>
+        </div>
+    </footer>
+
+    <!-- أكواد الجافاسكريبت -->
+    <script>
+        // ==========================================
+        // 1. بيانات المقاييس (المعاملات ونوع التقييم)
+        // ==========================================
+        const subjectsData = [
+            { id: 'sub1', name: 'الدعوى التأديبية', coef: 3, twoGrades: true },
+            { id: 'sub2', name: 'الرقابة الإدارية', coef: 3, twoGrades: true },
+            { id: 'sub3', name: 'النظام العام والضبط الإداري', coef: 3, twoGrades: true },
+            { id: 'sub4', name: 'منهجية إعداد مذكرة', coef: 2, twoGrades: true },
+            { id: 'sub5', name: 'المشروع المهني والشخصي', coef: 1, twoGrades: false },
+            { id: 'sub6', name: 'المنازعات الضريبية', coef: 1, twoGrades: false },
+            { id: 'sub7', name: 'السلطة التشريعية', coef: 1, twoGrades: false },
+            { id: 'sub8', name: 'لغة إنجليزية 3', coef: 1, twoGrades: true }
+        ];
+
+        const subjectsGrid = document.getElementById('subjectsGrid');
+        const alertToast = document.getElementById('alertToast');
+        const alertMessage = document.getElementById('alertMessage');
+        const resultSection = document.getElementById('resultSection');
+
+        // ==========================================
+        // 2. بناء بطاقات المقاييس داخل الشبكة
+        // ==========================================
+        function renderSubjects() {
+            subjectsGrid.innerHTML = subjectsData.map(sub => {
+                const evalTypeLabel = sub.twoGrades ? 'نقطتان (TD + COUR)' : 'نقطة واحدة (COUR)';
+                
+                // إنشاء حقل أو حقلين حسب نوع المادة
+                const inputsHTML = sub.twoGrades ? `
+                    <div class="input-group">
+                        <label class="input-label" for="${sub.id}_td">
+                            <span>نقطة الأعمال الموجهة (TD)</span>
+                            <span>/20</span>
+                        </label>
+                        <div class="stepper-control">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_td', 0.25)" title="زيادة">+</button>
+                            <input type="number" id="${sub.id}_td" class="grade-input" data-sub="${sub.id}" min="0" max="20" step="0.25" placeholder="أدخل النقطة">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_td', -0.25)" title="نقصان">−</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="${sub.id}_cour">
+                            <span>نقطة المحاضرة (COUR)</span>
+                            <span>/20</span>
+                        </label>
+                        <div class="stepper-control">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_cour', 0.25)" title="زيادة">+</button>
+                            <input type="number" id="${sub.id}_cour" class="grade-input" data-sub="${sub.id}" min="0" max="20" step="0.25" placeholder="أدخل النقطة">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_cour', -0.25)" title="نقصان">−</button>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="input-group">
+                        <label class="input-label" for="${sub.id}_single">
+                            <span>نقطة المقياس</span>
+                            <span>/20</span>
+                        </label>
+                        <div class="stepper-control">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_single', 0.25)" title="زيادة">+</button>
+                            <input type="number" id="${sub.id}_single" class="grade-input" data-sub="${sub.id}" min="0" max="20" step="0.25" placeholder="أدخل النقطة">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_single', -0.25)" title="نقصان">−</button>
+                        </div>
+                    </div>
+                `;
+
+                return `
+                    <article class="subject-card" id="card_${sub.id}">
+                        <div>
+                            <div class="card-header">
+                                <h2 class="subject-name">
+                                    <i class="fa-solid fa-book-open"></i>
+                                    <span>${sub.name}</span>
+                                </h2>
+                                <div class="badges-row">
+                                    <span class="badge badge-coef">المعامل: ${sub.coef}</span>
+                                    <span class="badge badge-type">${evalTypeLabel}</span>
+                                </div>
+                            </div>
+                            <div class="inputs-area">
+                                ${inputsHTML}
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span>معدل المقياس:</span>
+                            <span class="subject-avg-value" id="avg_${sub.id}">-- / 20</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // ربط أحداث الإدخال اليدوي لجميع الحقول
+            document.querySelectorAll('.grade-input').forEach(input => {
+                input.addEventListener('input', () => handleManualInput(input));
+                input.addEventListener('blur', () => clampInputOnBlur(input));
+            });
+        }
+
+        // ==========================================
+        // 3. التحكم في الزيادة والنقصان (+ / -) والتحقق
+        // ==========================================
+        window.stepGrade = function(inputId, delta) {
+            const input = document.getElementById(inputId);
+            let currentVal = parseFloat(input.value);
+            
+            if (isNaN(currentVal)) {
+                currentVal = delta > 0 ? 0 : 0;
+            } else {
+                currentVal = Math.round((currentVal + delta) * 100) / 100;
+            }
+
+            // حصر القيمة بين 0 و 20
+            currentVal = Math.max(0, Math.min(20, currentVal));
+            input.value = currentVal;
+
+            // إزالة التنبيه الأحمر إن وجد وتحديث معدل المادة
+            clearCardError(input.dataset.sub);
+            updateSubjectAverage(input.dataset.sub);
+        };
+
+        // معالجة الإدخال اليدوي المباشر
+        function handleManualInput(input) {
+            clearCardError(input.dataset.sub);
+            let val = parseFloat(input.value);
+            if (!isNaN(val)) {
+                if (val > 20) input.value = 20;
+                if (val < 0) input.value = 0;
+            }
+            updateSubjectAverage(input.dataset.sub);
+        }
+
+        function clampInputOnBlur(input) {
+            if (input.value === '') return;
+            let val = parseFloat(input.value);
+            if (isNaN(val) || val < 0) input.value = 0;
+            else if (val > 20) input.value = 20;
+            updateSubjectAverage(input.dataset.sub);
+        }
+
+        function clearCardError(subId) {
+            const card = document.getElementById(`card_${subId}`);
+            if (card) card.classList.remove('error-highlight');
+            alertToast.style.display = 'none';
+        }
+
+        // ==========================================
+        // 4. حساب معدل كل مادة بشكل فوري وتلقائي
+        // ==========================================
+        function getSubjectAverage(sub) {
+            if (sub.twoGrades) {
+                const tdInput = document.getElementById(`${sub.id}_td`);
+                const courInput = document.getElementById(`${sub.id}_cour`);
+                if (tdInput.value === '' || courInput.value === '') return null;
+                const td = parseFloat(tdInput.value);
+                const cour = parseFloat(courInput.value);
+                if (isNaN(td) || isNaN(cour)) return null;
+                return (td + cour) / 2;
+            } else {
+                const singleInput = document.getElementById(`${sub.id}_single`);
+                if (singleInput.value === '') return null;
+                const grade = parseFloat(singleInput.value);
+                if (isNaN(grade)) return null;
+                return grade;
+            }
+        }
+
+        function updateSubjectAverage(subId) {
+            const sub = subjectsData.find(s => s.id === subId);
+            const avgEl = document.getElementById(`avg_${subId}`);
+            const avg = getSubjectAverage(sub);
+
+            if (avg === null) {
+                avgEl.textContent = '-- / 20';
+                avgEl.style.color = 'var(--primary-color)';
+            } else {
+                avgEl.textContent = `${avg.toFixed(2)} / 20`;
+                avgEl.style.color = avg >= 10 ? 'var(--success-color)' : 'var(--danger-color)';
+            }
+        }
+
+        // ==========================================
+        // 5. حساب المعدل الفصلي النهائي + الاحتفال
+        // ==========================================
+        document.getElementById('calcBtn').addEventListener('click', () => {
+            let totalWeighted = 0;
+            let totalCoefs = 0;
+
+            // التحقق من ملء جميع الخانات أولاً
+            for (const sub of subjectsData) {
+                const avg = getSubjectAverage(sub);
+                if (avg === null) {
+                    // إظهار تنبيه والتمرير إلى البطاقة الناقصة مع إبرازها
+                    const missingCard = document.getElementById(`card_${sub.id}`);
+                    missingCard.classList.add('error-highlight');
+                    
+                    alertMessage.textContent = `يرجى إكمال إدخال نقاط مقياس: "${sub.name}" أولاً!`;
+                    alertToast.style.display = 'flex';
+                    resultSection.style.display = 'none';
+
+                    missingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+                totalWeighted += avg * sub.coef;
+                totalCoefs += sub.coef;
+            }
+
+            // إخفاء التنبيه إذا كانت جميع الخانات مملوءة
+            alertToast.style.display = 'none';
+
+            const finalGpa = totalWeighted / totalCoefs;
+            const isPass = finalGpa >= 10;
+
+            // تحديث واجهة النتيجة النهائية
+            resultSection.className = 'result-section ' + (isPass ? 'pass' : 'fail');
+            resultSection.style.display = 'block';
+
+            document.getElementById('finalGpa').textContent = finalGpa.toFixed(2);
+            document.getElementById('totalWeightedPoints').textContent = totalWeighted.toFixed(2);
+            document.getElementById('totalCoefficients').textContent = totalCoefs;
+
+            const statusText = document.getElementById('statusText');
+            const statusIcon = document.getElementById('statusIcon');
+            const finalStateLabel = document.getElementById('finalStateLabel');
+
+            if (isPass) {
+                statusText.textContent = 'ناجح - مبروك النجاح!';
+                statusIcon.className = 'fa-solid fa-circle-check';
+                finalStateLabel.textContent = 'ناجح';
+                finalStateLabel.style.color = 'var(--success-color)';
+                launchGreenConfetti();
+            } else {
+                statusText.textContent = 'راسب - حظ أوفر في الاستدراك';
+                statusIcon.className = 'fa-solid fa-circle-xmark';
+                finalStateLabel.textContent = 'راسب';
+                finalStateLabel.style.color = 'var(--danger-color)';
+            }
+
+            // التمرير السلس إلى النتيجة
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        // دالة تشغيل احتفال Confetti بالألوان الخضراء
+        function launchGreenConfetti() {
+            if (typeof confetti !== 'function') return;
+            confetti({
+                particleCount: 110,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#10b981', '#059669', '#34d399', '#6ee7b7', '#a7f3d0']
+            });
+        }
+
+        // ==========================================
+        // 6. زر إعادة التعيين (تصفير جميع الخانات إلى 0 مع تأكيد)
+        // ==========================================
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            const confirmed = confirm('هل أنت متأكد من رغبتك في إعادة تعيين جميع النقاط إلى 0؟');
+            if (!confirmed) return;
+
+            document.querySelectorAll('.grade-input').forEach(input => {
+                input.value = 0;
+            });
+
+            subjectsData.forEach(sub => {
+                clearCardError(sub.id);
+                updateSubjectAverage(sub.id);
+            });
+
+            resultSection.style.display = 'none';
+            alertToast.style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ==========================================
+        // 7. مزامنة الوضع الليلي وعداد الزوار
+        // ==========================================
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function applySavedTheme() {
+            const isDarkMode = localStorage.getItem('darkMode') === 'true';
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            if (isDark) {
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+
+        function syncVisitorCounter() {
+            const storageKey = 'siteVisitorCount';
+            let currentCount = parseInt(localStorage.getItem(storageKey), 10);
+
+            if (isNaN(currentCount) || currentCount < 1) {
+                currentCount = 1;
+                localStorage.setItem(storageKey, currentCount);
+            }
+            document.getElementById('visitorCount').textContent = currentCount.toLocaleString('ar-DZ');
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'darkMode') applySavedTheme();
+            if (e.key === 'siteVisitorCount') {
+                document.getElementById('visitorCount').textContent = parseInt(e.newValue, 10).toLocaleString('ar-DZ');
+            }
+        });
+
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            applySavedTheme();
+            syncVisitorCounter();
+            renderSubjects();
+        });
+    </script>
+</body>
+</html>
